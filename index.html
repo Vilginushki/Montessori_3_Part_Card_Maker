@@ -38,18 +38,21 @@
       border-radius: 20px;
       padding: 20px;
       box-shadow: 0 14px 40px rgba(63, 45, 21, 0.12);
+      position: relative;
     }
 
     h1 {
       margin: 0 0 10px;
       font-size: 1.8rem;
       line-height: 1.05;
+      padding-right: 96px;
     }
 
     .intro {
       margin: 0 0 18px;
       font-size: 0.98rem;
       line-height: 1.45;
+      padding-right: 96px;
     }
 
     .field {
@@ -64,13 +67,15 @@
     }
 
     input[type="text"],
-    input[type="file"] {
+    input[type="file"],
+    select {
       width: 100%;
       font: inherit;
       color: inherit;
     }
 
-    input[type="text"] {
+    input[type="text"],
+    select {
       border: 1px solid rgba(31, 31, 31, 0.18);
       border-radius: 12px;
       padding: 10px 12px;
@@ -119,6 +124,29 @@
       color: #2a2116;
     }
 
+    .lang-switch {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .lang-flag {
+      min-width: 40px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: #f3e6cf;
+      color: #2a2116;
+      font-size: 0.95rem;
+      line-height: 1;
+    }
+
+    .lang-flag.active {
+      background: var(--accent);
+      color: #fffaf2;
+    }
+
     .help {
       margin: 18px 0 0;
       padding-left: 18px;
@@ -139,6 +167,8 @@
       box-shadow: 0 18px 50px rgba(36, 25, 10, 0.18);
       display: grid;
       place-items: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
     }
 
     #sheetSvg {
@@ -170,6 +200,15 @@
     }
 
     @media print {
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 297mm;
+        height: 210mm;
+        overflow: hidden;
+      }
+
       body {
         background: #fff;
       }
@@ -189,7 +228,17 @@
       }
 
       .sheet {
+        width: 297mm;
+        height: 210mm;
+        margin: 0;
         box-shadow: none;
+        display: block;
+        background: #fff;
+      }
+
+      #sheetSvg {
+        width: 297mm;
+        height: 210mm;
       }
     }
   </style>
@@ -197,21 +246,26 @@
 <body>
   <div class="workspace">
     <aside class="panel">
-      <h1>Montessori 3-Part Card Maker</h1>
-      <p class="intro">Create one printable A4 page with one full card, one matching card with empty space for the word, and one separate word label to cut out.</p>
+      <div class="lang-switch" aria-label="Language switch">
+        <button id="langEnButton" class="lang-flag active" type="button">EN</button>
+        <button id="langPlButton" class="lang-flag" type="button">PL</button>
+      </div>
+
+      <h1 data-i18n="title">Montessori 3-Part Card Maker</h1>
+      <p class="intro" data-i18n="intro">Create one printable A4 page with one full card, one matching card with empty space for the word, and one separate word label to cut out.</p>
 
       <div class="field">
-        <label for="wordInput">Word</label>
+        <label for="wordInput" data-i18n="wordLabel">Word</label>
         <input id="wordInput" type="text" value="Butterfly" maxlength="60">
       </div>
 
       <div class="field">
-        <label for="imageInput">Picture</label>
+        <label for="imageInput" data-i18n="pictureLabel">Picture</label>
         <input id="imageInput" type="file" accept="image/*">
       </div>
 
       <div class="field">
-        <label for="fontSizeInput">Label size</label>
+        <label for="fontSizeInput" data-i18n="labelSizeLabel">Label size</label>
         <div class="range-row">
           <input id="fontSizeInput" type="range" min="12" max="36" step="0.5" value="24">
           <div class="range-value"><span id="fontSizeValue">24.0</span> pt</div>
@@ -219,22 +273,40 @@
       </div>
 
       <div class="field">
-        <label for="imageScaleInput">Image scale</label>
+        <label for="imageScaleInput" data-i18n="imageScaleLabel">Image scale</label>
         <div class="range-row">
           <input id="imageScaleInput" type="range" min="70" max="130" step="1" value="100">
           <div class="range-value"><span id="imageScaleValue">100</span>%</div>
         </div>
       </div>
 
+      <details class="field">
+        <summary data-i18n="advancedSummary">Advanced print options</summary>
+        <div style="margin-top:10px">
+          <label for="printPresetInput" data-i18n="browserOverrideLabel">Browser override</label>
+          <select id="printPresetInput">
+            <option value="auto" data-i18n="presetAuto">Auto detect</option>
+            <option value="edge">Edge</option>
+            <option value="firefox">Firefox</option>
+            <option value="chrome">Chrome / Brave</option>
+          </select>
+        </div>
+        <div style="margin-top:10px">
+          <button id="downloadButton" class="secondary" type="button" data-i18n="downloadSvgButton">Download SVG</button>
+        </div>
+      </details>
+
       <div class="actions">
-        <button id="printButton" type="button">Print A4 page</button>
-        <button id="sampleButton" class="secondary" type="button">Use sample image</button>
+        <button id="printButton" type="button" data-i18n="printButton">Print A4 page</button>
+        <button id="downloadPdfButton" class="secondary" type="button" data-i18n="downloadPdfButton">Download PDF</button>
       </div>
 
       <ul class="help">
-        <li>Print at `100%` scale with headers and footers turned off.</li>
-        <li>The two cards touch each other on the sheet.</li>
-        <li>The right card has a blank label area, and the separate strip fits that space.</li>
+        <li data-i18n="help1">Print at `100%` scale with headers and footers turned off.</li>
+        <li data-i18n="help2">If printing looks off, open Advanced print options and choose a browser override.</li>
+        <li data-i18n="help3">If Chromium preview behaves strangely, use `Download PDF` and print that file.</li>
+        <li data-i18n="help4">The two cards touch each other on the sheet.</li>
+        <li data-i18n="help5">The right card has a blank label area, and the separate strip fits that space.</li>
       </ul>
     </aside>
 
@@ -248,13 +320,17 @@
   <script>
     const svg = document.getElementById("sheetSvg");
     const wordInput = document.getElementById("wordInput");
+    const langEnButton = document.getElementById("langEnButton");
+    const langPlButton = document.getElementById("langPlButton");
     const imageInput = document.getElementById("imageInput");
     const fontSizeInput = document.getElementById("fontSizeInput");
     const imageScaleInput = document.getElementById("imageScaleInput");
+    const printPresetInput = document.getElementById("printPresetInput");
     const fontSizeValue = document.getElementById("fontSizeValue");
     const imageScaleValue = document.getElementById("imageScaleValue");
     const printButton = document.getElementById("printButton");
-    const sampleButton = document.getElementById("sampleButton");
+    const downloadPdfButton = document.getElementById("downloadPdfButton");
+    const downloadButton = document.getElementById("downloadButton");
 
     const sheet = {
       width: 297,
@@ -267,33 +343,95 @@
       cardsLeft: 8.5,
       border: 0.6
     };
+    const translations = {
+      en: {
+        title: "Montessori 3-Part Card Maker",
+        intro: "Create one printable A4 page with one full card, one matching card with empty space for the word, and one separate word label to cut out.",
+        languageLabel: "Language",
+        wordLabel: "Word",
+        pictureLabel: "Picture",
+        labelSizeLabel: "Label size",
+        imageScaleLabel: "Image scale",
+        advancedSummary: "Advanced print options",
+        browserOverrideLabel: "Browser override",
+        presetAuto: "Auto detect",
+        downloadSvgButton: "Download SVG",
+        printButton: "Print A4 page",
+        downloadPdfButton: "Download PDF",
+        help1: "Print at `100%` scale with headers and footers turned off.",
+        help2: "If printing looks off, open Advanced print options and choose a browser override.",
+        help3: "If Chromium preview behaves strangely, use `Download PDF` and print that file.",
+        help4: "The two cards touch each other on the sheet.",
+        help5: "The right card has a blank label area, and the separate strip fits that space.",
+        picturePlaceholder: "Add a picture",
+        pdfError: "Could not create the PDF in this browser. Try Download SVG instead."
+      },
+      pl: {
+        title: "Generator kart 3-częściowych Montessori",
+        intro: "Przygotuj jedną stronę A4 do wydruku: pełną kartę, kartę z pustym miejscem na podpis oraz osobny podpis do wycięcia.",
+        languageLabel: "Język",
+        wordLabel: "Słowo",
+        pictureLabel: "Obrazek",
+        labelSizeLabel: "Rozmiar podpisu",
+        imageScaleLabel: "Rozmiar obrazka",
+        advancedSummary: "Zaawansowane opcje wydruku",
+        browserOverrideLabel: "Wymuszenie przeglądarki",
+        presetAuto: "Wykryj automatycznie",
+        downloadSvgButton: "Pobierz SVG",
+        printButton: "Drukuj stronę A4",
+        downloadPdfButton: "Pobierz PDF",
+        help1: "Drukuj w skali `100%` oraz wyłącz nagłówki i stopki.",
+        help2: "Jeśli wydruk wygląda źle, otwórz zaawansowane opcje i wybierz przeglądarkę ręcznie.",
+        help3: "Jeśli podgląd w Chromium zachowuje się dziwnie, użyj `Pobierz PDF` i wydrukuj ten plik.",
+        help4: "Obie karty stykają się ze sobą na stronie.",
+        help5: "Prawa karta ma puste miejsce na podpis, a osobny pasek pasuje do tego miejsca.",
+        picturePlaceholder: "Dodaj obrazek",
+        pdfError: "Nie udało się utworzyć PDF w tej przeglądarce. Spróbuj użyć opcji Pobierz SVG."
+      }
+    };
 
     let imageHref = "";
+    let printMode = false;
+    let currentLanguage = "en";
+    const printPresets = {
+      edge: { offsetX: 0, offsetY: 0, drawScale: 1, gap: 0, stripGap: 8 },
+      firefox: { offsetX: 4, offsetY: 4, drawScale: 1, gap: -4, stripGap: 4 },
+      chrome: { offsetX: -4, offsetY: 3, drawScale: 1.1, gap: -16, stripGap: 8 }
+    };
+    const previewPreset = { offsetX: 0, offsetY: 0, drawScale: 1, gap: 0, stripGap: 8 };
 
-    const sampleSvg = encodeURIComponent(`
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
-        <defs>
-          <linearGradient id="wing" x1="0" x2="1" y1="0" y2="1">
-            <stop offset="0%" stop-color="#ffcd70" />
-            <stop offset="100%" stop-color="#d06c21" />
-          </linearGradient>
-        </defs>
-        <rect width="800" height="800" fill="#fffaf1"/>
-        <ellipse cx="250" cy="260" rx="140" ry="185" fill="url(#wing)" />
-        <ellipse cx="550" cy="260" rx="140" ry="185" fill="url(#wing)" />
-        <ellipse cx="285" cy="540" rx="125" ry="150" fill="#f4a949" />
-        <ellipse cx="515" cy="540" rx="125" ry="150" fill="#f4a949" />
-        <rect x="382" y="145" width="36" height="390" rx="18" fill="#3b2b1f"/>
-        <circle cx="400" cy="130" r="28" fill="#3b2b1f"/>
-        <path d="M395 104 C365 50 325 42 285 60" fill="none" stroke="#3b2b1f" stroke-width="10" stroke-linecap="round"/>
-        <path d="M405 104 C435 50 475 42 515 60" fill="none" stroke="#3b2b1f" stroke-width="10" stroke-linecap="round"/>
-        <circle cx="250" cy="255" r="22" fill="#fff4db"/>
-        <circle cx="550" cy="255" r="22" fill="#fff4db"/>
-        <circle cx="285" cy="540" r="20" fill="#fff4db"/>
-        <circle cx="515" cy="540" r="20" fill="#fff4db"/>
-      </svg>
-    `);
-    const sampleImage = `data:image/svg+xml;charset=utf-8,${sampleSvg}`;
+    function detectPrintPreset() {
+      const ua = navigator.userAgent;
+      if (/Firefox\//.test(ua)) {
+        return "firefox";
+      }
+      if (/Edg\//.test(ua)) {
+        return "edge";
+      }
+      if (/Chrome\//.test(ua) || /Chromium\//.test(ua) || /Brave\//.test(ua)) {
+        return "chrome";
+      }
+      return "edge";
+    }
+
+    function getLanguage() {
+      return translations[currentLanguage] ? currentLanguage : "en";
+    }
+
+    function t(key) {
+      const language = getLanguage();
+      return translations[language][key] || translations.en[key] || key;
+    }
+
+    function applyTranslations() {
+      document.documentElement.lang = getLanguage();
+      langEnButton.classList.toggle("active", getLanguage() === "en");
+      langPlButton.classList.toggle("active", getLanguage() === "pl");
+      document.querySelectorAll("[data-i18n]").forEach((element) => {
+        const key = element.getAttribute("data-i18n");
+        element.textContent = t(key);
+      });
+    }
 
     function escapeXml(text) {
       return text
@@ -315,7 +453,7 @@
       if (!href) {
         return `
           <rect x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${h - 8}" fill="none" stroke="#b8b8b8" stroke-dasharray="2 2"/>
-          <text x="${x + w / 2}" y="${y + h / 2 - 2}" text-anchor="middle" font-size="5" fill="#7c7468">Add a picture</text>
+          <text x="${x + w / 2}" y="${y + h / 2 - 2}" text-anchor="middle" font-size="5" fill="#7c7468">${escapeXml(t("picturePlaceholder"))}</text>
         `;
       }
 
@@ -333,34 +471,181 @@
     }
 
     function render() {
+      applyTranslations();
+
       const word = escapeXml(wordInput.value.trim() || "Word");
       const maxPt = Number(fontSizeInput.value);
       const imageScale = Number(imageScaleInput.value);
       const fittedPt = fitFontSize(word.replaceAll("&amp;", "&"), maxPt);
+      const presetKey = printPresetInput.value === "auto" ? detectPrintPreset() : printPresetInput.value;
+      const preset = printMode ? (printPresets[presetKey] || printPresets.edge) : previewPreset;
 
       fontSizeValue.textContent = fittedPt.toFixed(1);
       imageScaleValue.textContent = imageScale.toFixed(0);
 
-      const x1 = sheet.cardsLeft;
-      const y1 = sheet.cardsTop;
-      const x2 = x1 + sheet.card;
+      const scale = preset.drawScale || 1;
+      const scaledCard = sheet.card * scale;
+      const scaledLabel = sheet.label * scale;
+      const scaledImageHeight = sheet.imageHeight * scale;
+      const scaledStripHeight = sheet.stripHeight * scale;
+      const scaledBorder = sheet.border / scale;
+      const x1 = sheet.cardsLeft + preset.offsetX;
+      const y1 = sheet.cardsTop + preset.offsetY;
+      const x2 = x1 + scaledCard + (preset.gap || 0);
       const stripX = x2;
-      const stripY = y1 + sheet.card + 8;
+      const stripY = y1 + scaledCard + (preset.stripGap || 8);
 
       svg.innerHTML = `
         <rect x="0" y="0" width="${sheet.width}" height="${sheet.height}" fill="#ffffff"/>
 
-        <rect x="${x1}" y="${y1}" width="${sheet.card}" height="${sheet.card}" fill="#fff" stroke="#1f1f1f" stroke-width="${sheet.border}"/>
-        ${imageMarkup(x1, y1, sheet.card, sheet.imageHeight, imageHref, imageScale, "clip-control")}
-        <line x1="${x1}" y1="${y1 + sheet.imageHeight}" x2="${x1 + sheet.card}" y2="${y1 + sheet.imageHeight}" stroke="#1f1f1f" stroke-width="${sheet.border}"/>
-        <text x="${x1 + sheet.card / 2}" y="${y1 + sheet.imageHeight + sheet.label / 2 + 3}" text-anchor="middle" font-size="${fittedPt * 0.352778}" font-family="Georgia, 'Times New Roman', serif">${word}</text>
+        <rect x="${x1}" y="${y1}" width="${scaledCard}" height="${scaledCard}" fill="#fff" stroke="#1f1f1f" stroke-width="${scaledBorder}"/>
+        ${imageMarkup(x1, y1, scaledCard, scaledImageHeight, imageHref, imageScale, "clip-control")}
+        <line x1="${x1}" y1="${y1 + scaledImageHeight}" x2="${x1 + scaledCard}" y2="${y1 + scaledImageHeight}" stroke="#1f1f1f" stroke-width="${scaledBorder}"/>
+        <text x="${x1 + scaledCard / 2}" y="${y1 + scaledImageHeight + scaledLabel / 2 + 3}" text-anchor="middle" font-size="${fittedPt * 0.352778}" font-family="Georgia, 'Times New Roman', serif">${word}</text>
 
-        <rect x="${x2}" y="${y1}" width="${sheet.card}" height="${sheet.card}" fill="#fff" stroke="#1f1f1f" stroke-width="${sheet.border}"/>
-        ${imageMarkup(x2, y1, sheet.card, sheet.imageHeight, imageHref, imageScale, "clip-match")}
+        <rect x="${x2}" y="${y1}" width="${scaledCard}" height="${scaledCard}" fill="#fff" stroke="#1f1f1f" stroke-width="${scaledBorder}"/>
+        ${imageMarkup(x2, y1, scaledCard, scaledImageHeight, imageHref, imageScale, "clip-match")}
 
-        <rect x="${stripX}" y="${stripY}" width="${sheet.card}" height="${sheet.stripHeight}" fill="#fff" stroke="#1f1f1f" stroke-width="${sheet.border}"/>
-        <text x="${stripX + sheet.card / 2}" y="${stripY + sheet.stripHeight / 2 + 3}" text-anchor="middle" font-size="${fittedPt * 0.352778}" font-family="Georgia, 'Times New Roman', serif">${word}</text>
+        <rect x="${stripX}" y="${stripY}" width="${scaledCard}" height="${scaledStripHeight}" fill="#fff" stroke="#1f1f1f" stroke-width="${scaledBorder}"/>
+        <text x="${stripX + scaledCard / 2}" y="${stripY + scaledStripHeight / 2 + 3}" text-anchor="middle" font-size="${fittedPt * 0.352778}" font-family="Georgia, 'Times New Roman', serif">${word}</text>
       `;
+    }
+
+    function buildStandaloneSvg() {
+      return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">
+${svg.innerHTML}
+</svg>`;
+    }
+
+    function downloadSvg() {
+      const svgText = buildStandaloneSvg();
+      const blob = new Blob([svgText], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "montessori-3-part-cards.svg";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function escapePdfString(text) {
+      return text.replaceAll("\\", "\\\\").replaceAll("(", "\\(").replaceAll(")", "\\)");
+    }
+
+    function buildPdfBlob(jpegBytes, widthPx, heightPx) {
+      const pageWidth = 841.89;
+      const pageHeight = 595.28;
+      const pdfParts = [];
+      const offsets = [];
+      let position = 0;
+
+      function pushString(value) {
+        const bytes = new TextEncoder().encode(value);
+        pdfParts.push(bytes);
+        position += bytes.length;
+      }
+
+      function pushBytes(bytes) {
+        pdfParts.push(bytes);
+        position += bytes.length;
+      }
+
+      function startObject(id) {
+        offsets[id] = position;
+        pushString(`${id} 0 obj\n`);
+      }
+
+      function endObject() {
+        pushString(`endobj\n`);
+      }
+
+      pushString(`%PDF-1.4\n%${String.fromCharCode(0xe2, 0xe3, 0xcf, 0xd3)}\n`);
+
+      startObject(1);
+      pushString(`<< /Type /Catalog /Pages 2 0 R >>\n`);
+      endObject();
+
+      startObject(2);
+      pushString(`<< /Type /Pages /Count 1 /Kids [3 0 R] >>\n`);
+      endObject();
+
+      startObject(3);
+      pushString(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>\n`);
+      endObject();
+
+      const contentStream = `q\n${pageWidth} 0 0 ${pageHeight} 0 0 cm\n/Im0 Do\nQ\n`;
+      startObject(4);
+      pushString(`<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\n`);
+      endObject();
+
+      startObject(5);
+      pushString(`<< /Type /XObject /Subtype /Image /Width ${widthPx} /Height ${heightPx} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`);
+      pushBytes(jpegBytes);
+      pushString(`\nendstream\n`);
+      endObject();
+
+      const xrefOffset = position;
+      pushString(`xref\n0 6\n`);
+      pushString(`0000000000 65535 f \n`);
+      for (let i = 1; i <= 5; i += 1) {
+        pushString(`${String(offsets[i]).padStart(10, "0")} 00000 n \n`);
+      }
+      pushString(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+
+      return new Blob(pdfParts, { type: "application/pdf" });
+    }
+
+    async function downloadPdf() {
+      const svgText = buildStandaloneSvg();
+      const svgBlob = new Blob([svgText], { type: "image/svg+xml;charset=utf-8" });
+      const svgUrl = URL.createObjectURL(svgBlob);
+
+      try {
+        const img = new Image();
+        img.decoding = "async";
+
+        await new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = reject;
+          img.src = svgUrl;
+        });
+
+        const widthPx = 3508;
+        const heightPx = 2480;
+        const canvas = document.createElement("canvas");
+        canvas.width = widthPx;
+        canvas.height = heightPx;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, widthPx, heightPx);
+        ctx.drawImage(img, 0, 0, widthPx, heightPx);
+
+        const jpegBlob = await new Promise((resolve) => {
+          canvas.toBlob(resolve, "image/jpeg", 0.95);
+        });
+
+        if (!jpegBlob) {
+          throw new Error("Could not create image for PDF.");
+        }
+
+        const jpegBytes = new Uint8Array(await jpegBlob.arrayBuffer());
+        const pdfBlob = buildPdfBlob(jpegBytes, widthPx, heightPx);
+        const pdfUrl = URL.createObjectURL(pdfBlob);
+        const link = document.createElement("a");
+        link.href = pdfUrl;
+        link.download = "montessori-3-part-cards.pdf";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(pdfUrl), 1000);
+      } catch (error) {
+        alert(t("pdfError"));
+      } finally {
+        URL.revokeObjectURL(svgUrl);
+      }
     }
 
     imageInput.addEventListener("change", (event) => {
@@ -382,9 +667,30 @@
     wordInput.addEventListener("input", render);
     fontSizeInput.addEventListener("input", render);
     imageScaleInput.addEventListener("input", render);
-    printButton.addEventListener("click", () => window.print());
-    sampleButton.addEventListener("click", () => {
-      imageHref = sampleImage;
+    printPresetInput.addEventListener("change", render);
+    langEnButton.addEventListener("click", () => {
+      currentLanguage = "en";
+      render();
+    });
+    langPlButton.addEventListener("click", () => {
+      currentLanguage = "pl";
+      render();
+    });
+    printButton.addEventListener("click", () => {
+      printMode = true;
+      render();
+      window.print();
+    });
+    downloadPdfButton.addEventListener("click", downloadPdf);
+    downloadButton.addEventListener("click", downloadSvg);
+
+    window.addEventListener("beforeprint", () => {
+      printMode = true;
+      render();
+    });
+
+    window.addEventListener("afterprint", () => {
+      printMode = false;
       render();
     });
 
