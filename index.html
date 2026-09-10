@@ -38,7 +38,8 @@
       border-radius: 20px;
       padding: 20px;
       box-shadow: 0 14px 40px rgba(63, 45, 21, 0.12);
-      position: relative;
+      position: sticky;
+      top: 24px;
       max-height: calc(100vh - 48px);
       overflow-y: auto;
     }
@@ -336,19 +337,21 @@
           </select>
         </div>
         <div style="margin-top:10px">
+          <button id="printButton" class="secondary" type="button" data-i18n="printButton">Print A4 page</button>
+        </div>
+        <div style="margin-top:10px">
           <button id="downloadButton" class="secondary" type="button" data-i18n="downloadSvgButton">Download SVG</button>
         </div>
       </details>
 
       <div class="actions">
-        <button id="printButton" type="button" data-i18n="printButton">Print A4 page</button>
-        <button id="downloadPdfButton" class="secondary" type="button" data-i18n="downloadPdfButton">Download PDF</button>
+        <button id="downloadPdfButton" type="button" data-i18n="downloadPdfButton">Download PDF</button>
       </div>
 
       <ul class="help">
-        <li data-i18n="help1">Print at `100%` scale with headers and footers turned off.</li>
-        <li data-i18n="help2">If printing looks off, open Advanced print options and choose a browser override.</li>
-        <li data-i18n="help3">If Chromium preview behaves strangely, use `Download PDF` and print that file.</li>
+        <li data-i18n="help1">Click `Download PDF`, then print that file at `100%` scale with no margins.</li>
+        <li data-i18n="help2">Prefer printing straight from the browser? Open Advanced print options for `Print A4 page`.</li>
+        <li data-i18n="help3">If browser printing looks misaligned, open Advanced print options and choose a browser override.</li>
         <li data-i18n="help4">The two cards touch each other on the sheet.</li>
         <li data-i18n="help5">The right card has a blank label area, and the separate strip fits that space.</li>
         <li data-i18n="help6">Add more pages to print several different words and pictures in one go.</li>
@@ -397,9 +400,9 @@
         downloadSvgButton: "Download SVG",
         printButton: "Print A4 page",
         downloadPdfButton: "Download PDF",
-        help1: "Print at `100%` scale with headers and footers turned off.",
-        help2: "If printing looks off, open Advanced print options and choose a browser override.",
-        help3: "If Chromium preview behaves strangely, use `Download PDF` and print that file.",
+        help1: "Click `Download PDF`, then print that file at `100%` scale with no margins.",
+        help2: "Prefer printing straight from the browser? Open Advanced print options for `Print A4 page`.",
+        help3: "If browser printing looks misaligned, open Advanced print options and choose a browser override.",
         help4: "The two cards touch each other on the sheet.",
         help5: "The right card has a blank label area, and the separate strip fits that space.",
         help6: "Add more pages to print several different words and pictures in one go.",
@@ -425,9 +428,9 @@
         downloadSvgButton: "Pobierz SVG",
         printButton: "Drukuj stronę A4",
         downloadPdfButton: "Pobierz PDF",
-        help1: "Drukuj w skali `100%` oraz wyłącz nagłówki i stopki.",
-        help2: "Jeśli wydruk wygląda źle, otwórz zaawansowane opcje i wybierz przeglądarkę ręcznie.",
-        help3: "Jeśli podgląd w Chromium zachowuje się dziwnie, użyj `Pobierz PDF` i wydrukuj ten plik.",
+        help1: "Kliknij `Pobierz PDF`, a następnie wydrukuj ten plik w skali `100%` bez marginesów.",
+        help2: "Wolisz drukować bezpośrednio z przeglądarki? Otwórz zaawansowane opcje wydruku, aby użyć `Drukuj stronę A4`.",
+        help3: "Jeśli wydruk z przeglądarki wygląda źle, otwórz zaawansowane opcje i wybierz przeglądarkę ręcznie.",
         help4: "Obie karty stykają się ze sobą na stronie.",
         help5: "Prawa karta ma puste miejsce na podpis, a osobny pasek pasuje do tego miejsca.",
         help6: "Dodaj kolejne strony, aby wydrukować kilka różnych słów i obrazków naraz.",
